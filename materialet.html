@@ -100,6 +100,8 @@ button.addm{display:block;width:100%;margin-top:6px;padding:5px;border-style:das
 .shut .list{display:none}.bd{background:var(--acc);color:#fff;border-radius:999px;padding:0 7px;font-size:12px}
 .sec,h3{scroll-margin-top:150px}
 .u{width:104px}.u input{padding-right:50px}
+.edrow{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 8px}.edrow button{flex:1;font-size:13px;padding:6px 8px;white-space:nowrap}.edrow button.dng{color:var(--danger)}
+.row .dx{flex:none;width:26px;height:26px;padding:0;border-radius:50%;font-size:13px;line-height:1;color:var(--mut)}
 </style>
 </head>
 <body>
@@ -107,7 +109,7 @@ button.addm{display:block;width:100%;margin-top:6px;padding:5px;border-style:das
   <div class="bar">
     <a class="back" href="index.html" aria-label="Kreu">‹</a>
     <h1>Materialet <small id="st" style="font-weight:400;color:var(--mut);font-size:12px"></small></h1>
-    <button id="bMenu" aria-label="Menyja">⋯</button>
+    <button id="bEd" aria-label="Edito materialet">✎</button><button id="bMenu" aria-label="Menyja">⋯</button>
   </div>
   <div class="chips"><select id="selP" aria-label="Personat"></select><select id="selT" aria-label="Totalet"></select></div>
   <div class="chips" id="row3"><input id="q" type="search" placeholder="🔍 Kërko material…" autocomplete="off"><select id="selJ" aria-label="Kategoritë"></select></div>
@@ -171,7 +173,7 @@ var FIREBASE_CONFIG = {
   ];
   var TITLES=['Grupi 1 · çelësa dhe priza','Grupi 2 · automatë, klema, tela','Grupi 3 · tuba dhe kuti'];
   /* grupet 4-12: katalogu i shtuar (një rresht = një material; #>a,b,c zgjerohet në disa) */
-  var open={};
+  var open={},EDIT=false;
   function nz(x){return String(x).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/,/g,'.')}
   function slug(x){return x.toLowerCase().replace(/[^a-z0-9]+/g,'')}
   var XG=[];
@@ -546,7 +548,7 @@ Skoç dyfaqësh
   function uid(){return 'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,5)}
   function newPerson(name){return {id:uid(),name:name,c:{},v:{}}}
   function norm(){
-    D.hidden=D.hidden||{};D.custom=D.custom||{};['g1','g2','g3','g4'].forEach(function(g){if(!Array.isArray(D.custom[g]))D.custom[g]=[]});
+    D.hidden=D.hidden||{};D.custom=D.custom||{};D.ov=D.ov||{};['r','u','s','g','sh','gh'].forEach(function(k){D.ov[k]=D.ov[k]||{}});D.add=D.add||{};['items','secs','grps'].forEach(function(k){if(!Array.isArray(D.add[k]))D.add[k]=[]});['g1','g2','g3','g4'].forEach(function(g){if(!Array.isArray(D.custom[g]))D.custom[g]=[]});
     if(!Array.isArray(D.people))D.people=[];
     if(!D.people.length){D.people.push(newPerson('Personi 1'));D.act=D.people[0].id}
     D.people.forEach(function(p){p.c=p.c||{};p.v=p.v||{}});
@@ -594,7 +596,7 @@ Skoç dyfaqësh
   function vrows(p,k){var a=p.v[k];if(!a||!a.length){a=p.v[k]=[{v:'',n:0}]}return a}
 
   /* katalogu: lista fikse + materialet e shtuara nga ti */
-  function cat(all){
+  function cat0(all){
     var c=D.custom,H=D.hidden||{};
     function keep(g,kf){
       var o=[];
@@ -614,6 +616,65 @@ Skoç dyfaqësh
     return [keep(a,f1),keep(b,f2),keep(d,f2)].concat(ex.map(function(g){return keep(g,f2)}));
   }
 
+  function GT(gi){var N=3+XG.length;return D.ov.g[gi]||(gi<N?TITLES[gi]:(D.add.grps[gi-N]||{}).t)||''}
+  function grpOf(sid){var m=/^(\d+)\|/.exec(sid);if(m)return +m[1];var r=0;D.add.secs.forEach(function(x){if(x.id===sid)r=x.gi});return r}
+  function cat(all){
+    var C=cat0(all),o=D.ov,A=D.add,E=function(x){return Array.isArray(x)?x[0]:x.k};
+    A.grps.forEach(function(){C.push([])});
+    return C.map(function(G,gi){
+      if(!all&&o.gh[gi])return [];
+      var S=G.map(function(sec){var n={};for(var q in sec)n[q]=sec[q];n.id=gi+'|'+sec.t;return n});
+      A.secs.forEach(function(x){if(x.gi===gi)S.push({t:x.t,id:x.id,items:[],c:gi===0?'c-oth':undefined})});
+      A.items.forEach(function(x){
+        if(grpOf(x.sid)!==gi||(!all&&D.hidden[x.k]))return;
+        var sec=null;S.forEach(function(s){if(s.id===x.sid)sec=s});
+        if(!sec){sec={t:x.sid.split('|').slice(1).join('|'),id:x.sid,items:[],c:gi===0?'c-oth':undefined};S.push(sec)}
+        sec.items=sec.items.concat([gi===0?[x.k,x.l]:{k:x.k,l:x.l,u:x.u}]);
+      });
+      var out=[];
+      S.forEach(function(sec){
+        var hid=!!o.sh[sec.id];if(hid&&!all)return;
+        var n={};for(var q in sec)n[q]=sec[q];if(hid)n.hid=1;
+        n.t=o.s[sec.id]||sec.t;
+        n.items=sec.items.map(function(x){
+          var k=E(x),r=o.r[k];
+          if(Array.isArray(x))return r?[k,r,r]:x;
+          var y={};for(var q2 in x)y[q2]=x[q2];
+          if(r){if(x.vr)y.pre=r;else{y.l=r;delete y.full}}
+          if(o.u[k])y.u=o.u[k];return y});
+        out.push(n);
+      });
+      return out;
+    });
+  }
+  function fi(k){var r=null;cat(true).forEach(function(G,gi){G.forEach(function(s){s.items.forEach(function(x){if((Array.isArray(x)?x[0]:x.k)===k)r={x:x,gi:gi,s:s}})})});return r}
+  function rid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,4)}
+  function ask(m,d){var v=prompt(m,d||'');return v&&v.trim()?v.trim():null}
+  function eb(k){return '<button class="dx" data-er="'+k+'" aria-label="Ndrysho">✎</button><button class="dx" data-ex="'+k+'" aria-label="Fshi">✕</button>'}
+  function secEd(g){return EDIT?'<div class="edrow"><button data-esr="'+esc(g.id)+'">✎ Emri</button><button data-eai="'+esc(g.id)+'">+ Material</button><button class="dng" data-esd="'+esc(g.id)+'">🗑 Fshi kategorinë</button></div>':''}
+  function ghd(gi,hint){return '<h2 class="g">'+esc(GT(gi))+'</h2>'+(hint||'')+(EDIT?'<div class="edrow"><button data-egr="'+gi+'">✎ Emri i grupit</button><button data-eas="'+gi+'">+ Kategori e re</button><button class="dng" data-egd="'+gi+'">🗑 Fshi grupin</button></div>':'')}
+  function edClick(e){
+    var t=e.target,b,g=function(a){return b.getAttribute(a)};
+    if(b=t.closest('[data-er]')){var k=g('data-er'),r=fi(k);if(!r)return 1;
+      var nm=ask('Emri i materialit:',r.x.vr?r.x.pre:lab(r.x));if(!nm)return 1;D.ov.r[k]=nm;
+      if(r.gi!==0&&!Array.isArray(r.x)&&!r.x.vr){var u=ask('Njësia (copë, m, kg, paketë…):',r.x.u||'copë');if(u)D.ov.u[k]=u}
+      save();render();return 1}
+    if(b=t.closest('[data-ex]')){var k2=g('data-ex'),r2=fi(k2);if(!r2||!confirm('Të fshij "'+(r2.x.vr?r2.x.pre:lab(r2.x))+'" nga lista?'))return 1;
+      if(D.add.items.some(function(x){return x.k===k2})){D.add.items=D.add.items.filter(function(x){return x.k!==k2});D.people.forEach(function(p){delete p.c[k2]})}
+      else if(['g1','g2','g3','g4'].some(function(c){return D.custom[c].some(function(x){return x.k===k2})})){['g1','g2','g3','g4'].forEach(function(c){D.custom[c]=D.custom[c].filter(function(x){return x.k!==k2})});D.people.forEach(function(p){delete p.c[k2]})}
+      else D.hidden[k2]=1;
+      save();render();return 1}
+    if(b=t.closest('[data-esr]')){var id=g('data-esr'),nm2=ask('Emri i kategorisë:',(function(){var q='';cat(true).forEach(function(G){G.forEach(function(s){if(s.id===id)q=s.t})});return q})());if(nm2){D.ov.s[id]=nm2;save();render()}return 1}
+    if(b=t.closest('[data-esd]')){if(confirm('Të fshij kategorinë me gjithë materialet e saj? (rikthehet nga ⋯ › Menaxho materialet)')){D.ov.sh[g('data-esd')]=1;save();render()}return 1}
+    if(b=t.closest('[data-eai]')){var sid=g('data-eai'),n3=ask('Emri i materialit të ri:');if(!n3)return 1;var u3='copë';
+      if(grpOf(sid)!==0)u3=ask('Njësia (copë, m, kg, paketë…):','copë')||'copë';
+      D.add.items.push({k:'y'+rid(),l:n3,u:u3,sid:sid});open[sid]=true;save();render();return 1}
+    if(b=t.closest('[data-egr]')){var gi=+g('data-egr'),n4=ask('Emri i grupit:',GT(gi));if(n4){D.ov.g[gi]=n4;save();render()}return 1}
+    if(b=t.closest('[data-egd]')){if(confirm('Të fshij grupin me gjithë kategoritë? (rikthehet nga ⋯ › Menaxho materialet)')){D.ov.gh[g('data-egd')]=1;save();render()}return 1}
+    if(b=t.closest('[data-eas]')){var n5=ask('Emri i kategorisë së re:');if(!n5)return 1;var id5='s'+rid();D.add.secs.push({id:id5,gi:+g('data-eas'),t:n5});open[id5]=true;save();render();return 1}
+    if(b=t.closest('[data-egn]')){var n6=ask('Emri i grupit të ri:');if(n6){D.add.grps.push({t:n6});save();render();window.scrollTo(0,document.body.scrollHeight)}return 1}
+    return t.closest('.tile')?1:0;
+  }
   /* ---------- vizatimi ---------- */
   function chips(){
     var inT=view==='total',o='<option value="" disabled hidden'+(inT?' selected':'')+'>Personat ▾</option>';
@@ -633,22 +694,23 @@ Skoç dyfaqësh
     var p=cur(),h='';
     var C=cat();
     var j='<option value="" disabled hidden selected>Kategoritë ▾</option>';
-    C.forEach(function(G,gi){j+='<optgroup label="'+esc(TITLES[gi])+'">';G.forEach(function(g,si){j+='<option value="sec_'+gi+'_'+si+'" data-k="'+esc(gi+'|'+g.t)+'">'+esc(g.t)+'</option>'});j+='</optgroup>'});
+    C.forEach(function(G,gi){if(D.ov.gh[gi])return;j+='<optgroup label="'+esc(GT(gi))+'">';G.forEach(function(g,si){j+='<option value="sec_'+gi+'_'+si+'" data-k="'+esc(g.id)+'">'+esc(g.t)+'</option>'});j+='</optgroup>'});
     $('selJ').innerHTML=j;
     var qs=nz($('q').value).split(/\s+/).filter(Boolean);
     if(qs.length){m.innerHTML=found(C,p,qs);return}
-    h+='<h2 class="g">'+TITLES[0]+'</h2><p class="hint">Prek një pllakë për +1. Butoni − heq një.</p>';
-    C[0].forEach(function(g,i){
+    if(!D.ov.gh[0])h+=ghd(0,'<p class="hint">Prek një pllakë për +1. Butoni − heq një.</p>');
+    (D.ov.gh[0]?[]:C[0]).forEach(function(g,i){
       h+='<h3 id="sec_0_'+i+'">'+g.t+'</h3><div class="tiles'+(g.c==='c-sup'?' t3':'')+'">';
       g.items.forEach(function(it){var n=p.c[it[0]]||0;
-        h+='<div class="tile '+g.c+(n?' on':'')+'" data-t="'+it[0]+'" role="button" tabindex="0"><span class="tl">'+esc(it[1])+'</span><span class="tn'+(n?'':' z')+'">'+fmt(n)+'</span><button class="mn" data-m="'+it[0]+'" aria-label="Hiq një">−</button>'+(g.cu?'<button class="dx" data-dx="'+it[0]+'" aria-label="Fshi materialin">✕</button>':'')+'</div>';
+        h+='<div class="tile '+g.c+(n?' on':'')+'" data-t="'+it[0]+'" role="button" tabindex="0"><span class="tl">'+esc(it[1])+'</span><span class="tn'+(n?'':' z')+'">'+fmt(n)+'</span><button class="mn" data-m="'+it[0]+'" aria-label="Hiq një">−</button>'+(EDIT?eb(it[0]):'')+(g.cu?'<button class="dx" data-dx="'+it[0]+'" aria-label="Fshi materialin">✕</button>':'')+'</div>';
       });
-      h+='</div>';
+      h+='</div>'+secEd(g);
     });
     h+='<button class="addm" data-nm="g1">+ Shto material te grupi 1</button>';
-    h+='<h2 class="g">'+TITLES[1]+'</h2>'+sections(C[1],p,1)+'<button class="addm" data-nm="g2">+ Shto material te grupi 2</button>';
-    h+='<h2 class="g">'+TITLES[2]+'</h2>'+sections(C[2],p,2)+'<button class="addm" data-nm="g3">+ Shto material te grupi 3</button>';
-    for(var gi=3;gi<C.length;gi++)h+='<h2 class="g">'+TITLES[gi]+'</h2><p class="hint">Prek titullin e kategorisë për ta hapur ose mbyllur.</p>'+sections(C[gi],p,gi);
+    h+=(D.ov.gh[1]?'':ghd(1)+sections(C[1],p,1))+'<button class="addm" data-nm="g2">+ Shto material te grupi 2</button>';
+    h+=(D.ov.gh[2]?'':ghd(2)+sections(C[2],p,2))+'<button class="addm" data-nm="g3">+ Shto material te grupi 3</button>';
+    for(var gi=3;gi<C.length;gi++)if(!D.ov.gh[gi])h+=ghd(gi,'<p class="hint">Prek titullin e kategorisë për ta hapur ose mbyllur.</p>')+sections(C[gi],p,gi);
+    if(EDIT)h+='<button class="addm" data-egn="1">+ Grup i ri</button>';
     h+='<button class="addm" data-nm="g4">+ Shto material tjetër (grupet 4–12)</button>';
     h+='<div class="pact"><button data-pr="1" style="flex-basis:100%">✎ Ndrysho emrin e personit</button><button class="dng" data-pz="1">Vendos gjithçka në zero</button>'+(D.people.length>1?'<button class="dng" data-pd="1">Fshi personin</button>':'')+'</div>';
     m.innerHTML=h;
@@ -656,10 +718,10 @@ Skoç dyfaqësh
   function lab(x){return Array.isArray(x)?(x[2]||x[1]):(x.full||x.l||(x.pre+' '+x.post))}
   function found(C,p,qs){
     var h='',n=0;
-    C.forEach(function(G,gi){
+    C.forEach(function(G,gi){if(D.ov.gh[gi])return;
       var S=G.map(function(g){
         var it=g.items.filter(function(x){var hs=nz(g.t+' '+lab(x));return qs.every(function(w){return hs.indexOf(w)>-1})}).map(function(x){return Array.isArray(x)?{k:x[0],l:lab(x),u:'copë'}:x});
-        n+=it.length;return {t:g.t,items:it};
+        n+=it.length;return {t:g.t,id:g.id,items:it};
       }).filter(function(g){return g.items.length});
       h+=sections(S,p,gi,1);
     });
@@ -667,7 +729,7 @@ Skoç dyfaqësh
   }
   function sections(G,p,gi,force){
     return G.map(function(g,si){
-      var key=gi+'|'+g.t,cnt=0;
+      var key=g.id||(gi+'|'+g.t),cnt=0;
       g.items.forEach(function(it){if(it.vr)(p.v[it.k]||[]).forEach(function(r){if(r.n)cnt++});else if(p.c[it.k])cnt++});
       var op=force||(open[key]!==undefined?open[key]:(gi<3||cnt>0));
       var h='<div class="sec'+(op?'':' shut')+'" id="sec_'+gi+'_'+si+'"><h3'+(force?'':' class="ct" data-sec="'+esc(key)+'"')+'>'+g.t+(cnt?' <small class="bd">'+cnt+'</small>':'')+'</h3><div class="list">';
@@ -676,17 +738,17 @@ Skoç dyfaqësh
           var a=vrows(p,it.k);
           a.forEach(function(r,i){
             h+='<div class="row'+(r.n?' on':'')+'" data-vk="'+it.k+'" data-i="'+i+'"><span class="rl">'+it.pre+' <input class="vi" data-f="v" type="text" inputmode="'+(it.post==='A'?'decimal':'numeric')+'" placeholder="__" value="'+esc(r.v)+'"> '+it.post+'</span>'+
-              '<div class="u"><input data-f="n" type="text" inputmode="numeric" placeholder="0" value="'+(r.n?fmt(r.n):'')+'"><span>'+it.u+'</span></div>'+
+              '<div class="u"><input data-f="n" type="text" inputmode="numeric" placeholder="0" value="'+(r.n?fmt(r.n):'')+'"><span>'+it.u+'</span></div>'+(EDIT&&i===0?eb(it.k):'')+
               (a.length>1?'<button class="x" data-del="1" aria-label="Fshi rreshtin">✕</button>':'')+'</div>';
           });
           h+='<button class="addv" data-add="'+it.k+'">+ '+it.pre+' me vlerë tjetër</button>';
         }else{
           var n=p.c[it.k]||0;
           h+='<div class="row'+(n?' on':'')+'"><span class="rl">'+(it.dot?'<i class="dot" style="background:'+it.dot+'"></i>':'')+esc(it.l)+'</span>'+
-            '<div class="u"><input data-k="'+it.k+'" type="text" inputmode="'+(it.u==='m'?'decimal':'numeric')+'" placeholder="0" value="'+(n?fmt(n):'')+'"><span>'+it.u+'</span></div>'+(it.cu?'<button class="x" data-dx="'+it.k+'" aria-label="Fshi materialin">✕</button>':'')+'</div>';
+            '<div class="u"><input data-k="'+it.k+'" type="text" inputmode="'+(it.u==='m'?'decimal':'numeric')+'" placeholder="0" value="'+(n?fmt(n):'')+'"><span>'+it.u+'</span></div>'+(EDIT?eb(it.k):'')+(it.cu?'<button class="x" data-dx="'+it.k+'" aria-label="Fshi materialin">✕</button>':'')+'</div>';
         }
       });
-      return h+'</div></div>';
+      return h+'</div>'+(force?'':secEd(g))+'</div>';
     }).join('');
   }
 
@@ -701,8 +763,8 @@ Skoç dyfaqësh
     });
     var g1=[];
     C[0].forEach(function(g){g.items.forEach(function(it){if(acc[it[0]])g1.push({l:it[2]||it[1],n:acc[it[0]],u:'copë'})})});
-    out.push({t:TITLES[0],r:g1});
-    C.slice(1).map(function(G,i){return [G,TITLES[i+1]]}).forEach(function(x){
+    out.push({t:GT(0),r:g1});
+    C.slice(1).map(function(G,i){return [G,GT(i+1)]}).forEach(function(x){
       var rr=[];
       x[0].forEach(function(g){g.items.forEach(function(it){
         if(it.vr){
@@ -759,6 +821,7 @@ Skoç dyfaqësh
   }
   var main=$('main');
   main.addEventListener('click',function(e){
+    if(EDIT&&edClick(e))return;
     var hs=e.target.closest('[data-sec]');if(hs){var sc=hs.parentNode;sc.classList.toggle('shut');open[hs.getAttribute('data-sec')]=!sc.classList.contains('shut');return}
     if(e.target.closest('[data-pr]')){var pr=cur();if(pr){var nn=prompt('Emri i personit:',pr.name);if(nn&&nn.trim()){pr.name=nn.trim();save();render()}}return}
     if(e.target.closest('[data-pz]')){var pz=cur();if(pz&&confirm('Të vendos në zero të gjitha materialet e "'+pz.name+'"?')){pz.c={};pz.v={};save();render()}return}
@@ -850,15 +913,19 @@ Skoç dyfaqësh
   function mgrM(keep){
     var C=cat(true),H=D.hidden,h='<h2>Materialet</h2><p class="hint" style="margin:0 0 4px">"Fshih" e heq materialin nga listat, por numrat mbeten dhe mund ta shfaqësh prapë. "Fshi" heq përgjithmonë materialin e shtuar nga ti.</p>';
     C.forEach(function(g,gi){
-      h+='<h4>'+TITLES[gi]+'</h4>';
+      h+='<h4>'+esc(GT(gi))+'</h4>';
       g.forEach(function(sec){sec.items.forEach(function(it){
         var k=Array.isArray(it)?it[0]:it.k,l=Array.isArray(it)?(it[2]||it[1]):(it.full||it.l||(it.pre+' _ '+it.post)),off=!!H[k];
         h+='<div class="mrow'+(off?' off':'')+'"><span>'+esc(l)+'</span><button data-a="mh" data-k="'+k+'">'+(off?'Shfaq':'Fshih')+'</button>'+(sec.cu?'<button class="dng" data-a="mdel" data-k="'+k+'">Fshi</button>':'')+'</div>';
       })});
     });
+    var hs=[];C.forEach(function(G,gi){G.forEach(function(sc){if(sc.hid)hs.push(['s',sc.id,GT(gi)+' › '+sc.t])})});
+    Object.keys(D.ov.gh).forEach(function(g){if(D.ov.gh[g])hs.push(['g',g,'Grup: '+GT(+g)])});
+    if(hs.length){h+='<h4>Të fshira (kategori / grupe)</h4>';hs.forEach(function(x){h+='<div class="mrow off"><span>'+esc(x[2])+'</span><button data-a="mrs" data-t="'+x[0]+'" data-k="'+esc(x[1])+'">Shfaq</button></div>'})}
     h+='<div style="height:8px"></div><button data-a="menu">‹ Mbrapa</button>';
     showSheet(h,keep);
   }
+  $('bEd').onclick=function(){EDIT=!EDIT;this.classList.toggle('pri',EDIT);toast(EDIT?'Editimi ON: ✎ ndrysho, ✕ fshi, + shto':'Editimi OFF');render()};
   $('bMenu').onclick=openSheet;$('scrim').onclick=closeSheet;
   function copyText(t){
     if(navigator.clipboard&&navigator.clipboard.writeText){return navigator.clipboard.writeText(t).then(function(){toast('Lista u kopjua')},fb)}
@@ -885,6 +952,7 @@ Skoç dyfaqësh
       return;
     }
     if(a==='padd'){if(addPerson()){render();mgrP()}return}
+    if(a==='mrs'){var kk=b.getAttribute('data-k');if(b.getAttribute('data-t')==='s')delete D.ov.sh[kk];else delete D.ov.gh[kk];save();render();mgrM(1);return}
     if(a==='mh'){var k=b.getAttribute('data-k');if(D.hidden[k])delete D.hidden[k];else D.hidden[k]=1;save();render();mgrM(1);return}
     if(a==='mdel'){delCustom(b.getAttribute('data-k'));mgrM(1);return}
     closeSheet();
@@ -1051,7 +1119,7 @@ Skoç dyfaqësh
     if(!cfgOk()||!user)return;
     if(busy){pt=setTimeout(doPush,1500);return}
     busy=true;setSt('· po dërgohet…');
-    var pay=JSON.stringify({people:D.people,custom:D.custom,hidden:D.hidden});
+    var pay=JSON.stringify({people:D.people,custom:D.custom,hidden:D.hidden,ov:D.ov,add:D.add});
     ref().set({d:pay,updated:D.updated}).then(function(){setSt('· u sinkronizua ✓')}).catch(function(){setSt('· gabim sinkronizimi')}).then(function(){busy=false});
   }
   function pull(force){
@@ -1062,7 +1130,7 @@ Skoç dyfaqësh
       var r=snap.data(),ru=r.updated||0;
       if(!(force===true||ru>D.updated)){if(ru<D.updated)doPush();else setSt('· u sinkronizua ✓');return}
       var o=JSON.parse(r.d||'{}'),act=D.act;
-      D={people:o.people||[],custom:o.custom,hidden:o.hidden,act:act,updated:ru};
+      D={people:o.people||[],custom:o.custom,hidden:o.hidden,ov:o.ov,add:o.add,act:act,updated:ru};
       norm();if(view!=='total'&&!find(view))view=D.act;
       idbPut();render();setSt('· u sinkronizua ✓');
     }).catch(function(){setSt('· gabim sinkronizimi')});
