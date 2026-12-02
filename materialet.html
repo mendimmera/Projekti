@@ -97,7 +97,8 @@ button.addm{display:block;width:100%;margin-top:6px;padding:5px;border-style:das
 #toast.show{opacity:1}
 #q{flex:1.5;min-width:0;font:inherit;font-size:16px;padding:6px 10px;border:2px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--text)}
 .ct{cursor:pointer;user-select:none}.ct::before{content:'▾';color:var(--mut);width:14px}.shut .ct::before{content:'▸'}
-.shut .list{display:none}.bd{background:var(--acc);color:#fff;border-radius:999px;padding:0 7px;font-size:12px}
+.shut .list,.shut .tiles{display:none}
+.tile input.tn{width:40px;min-width:0;flex:none;border:1px solid transparent;background:transparent;font:inherit;font-size:20px;font-weight:700;text-align:right;padding:0 2px;border-radius:6px;-webkit-user-select:text;user-select:text}.tile input.tn:focus{background:var(--bg);border-color:var(--gc);outline:0}.tile input.tn::placeholder{color:var(--mut);opacity:.5}.bd{background:var(--acc);color:#fff;border-radius:999px;padding:0 7px;font-size:12px}
 .sec,h3{scroll-margin-top:150px}
 .u{width:104px}.u input{padding-right:50px}
 .edrow{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 8px}.edrow button{flex:1;font-size:13px;padding:6px 8px;white-space:nowrap}.edrow button.dng{color:var(--danger)}
@@ -140,13 +141,13 @@ var FIREBASE_CONFIG = {
   /* ---------- lista e materialeve ---------- */
   /* grupi 1: prek për +1 */
   var G1=[
-    {t:'Çelësa',c:'c-cel',items:[['c_thj','Çelës i thjeshtë'],['c_dev','Devijator'],['c_inv','Invertitor'],['c_01','Çelës 0-1']]},
+    {t:'Çelësa',c:'c-cel',items:[['c_thj','Çelës i thjeshtë 1P'],['c_dev','Deviator 1P'],['c_inv','Invertitor'],['c_01','Çelës 0-1']]},
     {t:'Priza',c:'c-pri',items:[['p_shu','Prizë shuko'],['p_biv','Prizë bivalente'],['p_tv','Prizë TV'],['p_net','Prizë interneti']]},
     {t:'Suporte + kapakë',c:'c-sup',items:[['s3','3M','Suport + kapak 3M'],['s4','4M','Suport + kapak 4M'],['s6','6M','Suport + kapak 6M']]},
-    {t:'Të tjera',c:'c-oth',items:[['tapa','Tapë fallco'],['bzile','Buton zile'],['zile','Zile']]}
+    {t:'Të tjera',c:'c-oth',items:[['tapa','Tapë'],['bzile','Buton zile'],['zile','Zile']]}
   ];
   function wire(pref,mm,cols,unit){return cols.map(function(c){return {k:pref+'_'+c[0],l:c[1],full:'Tel '+mm+' '+c[1],u:'m',dot:c[2]}})}
-  var Z='#1c1c1a',BL='#1a6ef0',KU='#d23b3b',KA='#8b5a2b',GR='#9a9a96',VE='#f2c200';
+  var Z='#1c1c1a',BL='#1a6ef0',KU='#d23b3b',KA='#8b5a2b',GR='#9a9a96',VE='#f2c200',JV='#3d8c28';
   /* grupet 2 dhe 3: shkruaj numrin (copë ose metra) */
   var G2=[
     {t:'Automatë',items:[
@@ -154,12 +155,12 @@ var FIREBASE_CONFIG = {
       {k:'salva',pre:'Salva Vita',post:'A',u:'copë',vr:1},
       {k:'rreg',l:'Rregullator tensioni',u:'copë'},{k:'ure',l:'Urë automatesh',u:'copë'}]},
     {t:'Klema',items:[{k:'k6',l:'Klemë 6 mm²',u:'copë'},{k:'k10',l:'Klemë 10 mm²',u:'copë'},{k:'k16',l:'Klemë 16 mm²',u:'copë'},{k:'k25',l:'Klemë 25 mm²',u:'copë'}]},
-    {t:'Tel 1.5 mm²',items:wire('t15','1.5 mm²',[['blu','blu',BL],['zi','i zi',Z],['kuq','i kuq',KU],['kaf','kafe',KA],['gri','gri',GR]])},
-    {t:'Tel 2.5 mm²',items:wire('t25','2.5 mm²',[['blu','blu',BL],['ver','i verdhë',VE],['zi','i zi',Z]])},
-    {t:'Tel 4 mm²',items:wire('t4','4 mm²',[['zi','i zi',Z],['blu','blu',BL],['ver','i verdhë',VE]])},
-    {t:'Tel 10 mm²',items:wire('t10','10 mm²',[['zi','i zi',Z],['blu','blu',BL],['ver','i verdhë',VE]])},
+    {t:'Tel 1.5 mm²',items:wire('t15','1.5 mm²',[['blu','blu',BL],['zi','i zi',Z],['kuq','i kuq',KU],['kaf','kafe',KA],['gri','gri',GR],['jv','jeshil-verdhë',JV]])},
+    {t:'Tel 2.5 mm²',items:wire('t25','2.5 mm²',[['blu','blu',BL],['zi','i zi',Z],['kuq','i kuq',KU],['kaf','kafe',KA],['gri','gri',GR],['ver','i verdhë',VE],['jv','jeshil-verdhë',JV]])},
+    {t:'Tel 4 mm²',items:wire('t4','4 mm²',[['zi','i zi',Z],['blu','blu',BL],['kuq','i kuq',KU],['kaf','kafe',KA],['gri','gri',GR],['ver','i verdhë',VE],['jv','jeshil-verdhë',JV]])},
+    {t:'Tel 10 mm²',items:wire('t10','10 mm²',[['zi','i zi',Z],['blu','blu',BL],['ver','i verdhë',VE],['jv','jeshil-verdhë',JV]])},
     {t:'Kabllo',items:[
-      {k:'kb_tv',l:'Kabllo TV',u:'m'},{k:'kb_data',l:'Kabllo data',u:'m'},
+      {k:'kb_tv',l:'Kabllo TV / satelit',u:'m'},
       {k:'kb_2x15',l:'Kabllo 2x1.5 mm²',u:'m'},{k:'kb_3x15',l:'Kabllo 3x1.5 mm²',u:'m'},
       {k:'kb_3x25',l:'Kabllo 3x2.5 mm²',u:'m'},{k:'kb_5x25',l:'Kabllo 5x2.5 mm²',u:'m'},
       {k:'kb_3x4',l:'Kabllo 3x4 mm²',u:'m'},{k:'kb_5x4',l:'Kabllo 5x4 mm²',u:'m'},
@@ -171,14 +172,15 @@ var FIREBASE_CONFIG = {
     {t:'Kuti shpërndarëse',items:[{k:'ks4',l:'Kuti shpërndarëse PT4',u:'copë'},{k:'ks5',l:'Kuti shpërndarëse PT5',u:'copë'},{k:'ks6',l:'Kuti shpërndarëse PT6',u:'copë'},{k:'ks7',l:'Kuti shpërndarëse PT7',u:'copë'}]},
     {t:'Kuti automatesh',items:[{k:'kau',pre:'Kuti automatesh',post:'M',u:'copë',vr:1}]}
   ];
-  var TITLES=['Grupi 1 · çelësa dhe priza','Grupi 2 · automatë, klema, tela','Grupi 3 · tuba dhe kuti'];
-  /* grupet 4-12: katalogu i shtuar (një rresht = një material; #>a,b,c zgjerohet në disa) */
+  var TITLES=['Grupi 1 · çelësa dhe priza','Grupi 2 · automatë, klema, tela, kabllo','Grupi 3 · tuba dhe kuti'];
+  /* grupet 4+: llojet që s'janë te grupet 1-3. Çdo lloj një herë. #>a,b,c zgjerohet.
+     Seksionet «Bashkohet» kalojnë te grupet 1–3 pas leximit. */
   var open={},EDIT=false;
   function nz(x){return String(x).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/,/g,'.')}
   function slug(x){return x.toLowerCase().replace(/[^a-z0-9]+/g,'')}
   var XG=[];
   `
-@Grupi 4 · çelësa, priza, aksesorë
+@Bashkohet · çelësa, priza, suporte
 =Çelësa të tjerë
 Çelës dopio
 Çelës me dritë
@@ -211,7 +213,7 @@ Fishë CEE #>16 A 3P+T,16 A 5P,32 A 5P,63 A 5P
 Prizë lëvizëse CEE #>16 A 5P,32 A 5P
 =Suporte e kapakë të tjerë
 Suport + kapak #M>2,5,7
-@Grupi 5 · mbrojtje, panele, matje
+@Grupi 4 · mbrojtje, panele, matje
 =Automatë 1P shtesë
 Automat #A>6,25,32,40,50,63
 =Automatë 2P
@@ -270,23 +272,17 @@ Ndërprerës rrotullues 0-1 #A>16,25,32,63
 Kontator energjie njëfazor (DIN)
 Kontator energjie trefazor (DIN)
 Transformator rryme (TA)
-@Grupi 6 · tela dhe kabllo të tjera
+@Bashkohet · tela dhe kabllo
 =Tel 1 mm²|m
 Tel 1 mm² #>blu,i zi,i kuq,kafe
-=Tel 2.5 mm² (ngjyra të tjera)|m
-Tel 2.5 mm² #>i kuq,kafe,gri
-=Tel 4 mm² (ngjyra të tjera)|m
-Tel 4 mm² #>i kuq,kafe,gri
 =Tel 6 mm²|m
-Tel 6 mm² #>i zi,blu,i verdhë,i kuq
+Tel 6 mm² #>i zi,blu,i verdhë,i kuq,jeshil-verdhë
 =Tel 16 mm²|m
-Tel 16 mm² #>i zi,blu,i verdhë
+Tel 16 mm² #>i zi,blu,i verdhë,jeshil-verdhë
 =Tel 25 mm²|m
-Tel 25 mm² #>i zi,blu,i verdhë
+Tel 25 mm² #>i zi,blu,i verdhë,jeshil-verdhë
 =Tel 35 mm²|m
-Tel 35 mm² #>i zi,blu
-=Tel tokëzimi (jeshil-verdhë)|m
-Tel tokëzimi #mm²>1.5,2.5,4,6,10,16,25,35
+Tel 35 mm² #>i zi,blu,jeshil-verdhë
 =Kabllo shtesë (shumë përcjellës)|m
 Kabllo #mm²>2x2.5,3x1,4x1.5,5x1.5,4x2.5,4x4,5x6,4x10,5x10,4x16,5x16,4x25,5x25
 =Kabllo flexibël dhe gome|m
@@ -297,7 +293,6 @@ Kabllo zile 2x0.5
 Kabllo zile 4x0.5
 Kabllo telefoni 4x0.5
 Kabllo alarmi 6x0.22
-Kabllo RG6 (satelit)
 Kabllo RG59 (CCTV)
 Kabllo kamerash (video + ushqim)
 Kabllo Cat5e UTP
@@ -308,13 +303,16 @@ Kabllo zjarr-rezistent
 Kabllo solar 4 mm² (i kuq)
 Kabllo solar 4 mm² (i zi)
 Kabllo solar 6 mm²
-@Grupi 7 · tuba, kanale, kuti, fiksim
+@Grupi 5 · kanale dhe fiksim
 =Tuba|m
 Tub φ16
 Tub φ40
 Tub φ50
+=Tub i ngurtë PVC|m
 Tub i ngurtë PVC φ#>16,20,25,32,40
+=Tub çeliku fleksibël|m
 Tub çeliku fleksibël φ#>16,20,25
+=Tub HDPE tokësor|m
 Tub HDPE tokësor φ#>50,63,110
 =Aksesorë tubash
 Kapëse tubi φ#>16,20,25,32
@@ -346,7 +344,7 @@ Shkumë poliuretani
 Silikon (kartuç)
 =Gips|kg
 Gips elektrik (alabastër)
-@Grupi 8 · klema, lidhje, izolim
+@Grupi 6 · kapikorda, izolim, zgjatues
 =Klema shtesë
 Klemë #mm²>2.5,4,35,50,70
 =Klema të shpejta (Wago)
@@ -372,7 +370,7 @@ Fishë shuko
 Fishë shuko këndore
 Prizë lëvizëse shuko
 Portollambë #>E27,E14,GU10,E40
-@Grupi 9 · ndriçim
+@Grupi 7 · ndriçim
 =Llamba LED
 Llambë LED E27 #W>5,9,12,15,18
 Llambë LED E27 9 W e ngrohtë
@@ -393,7 +391,6 @@ Plafonierë LED #W>18,24,36
 Plafonierë me sensor lëvizjeje
 Spot sipërfaqe GU10 i bardhë
 Spot sipërfaqe GU10 i zi
-Mbajtëse GU10 e ngulitur
 Spot me shinë (track) 20 W
 Shinë për spote #m>1,2
 =Shirit LED|m
@@ -412,13 +409,12 @@ Aplik muri i jashtëm IP65
 Dritë kopshti
 Dritë solare
 Sensor lëvizjeje (mur / tavan)
-Sensor muzgu (foto-celulë)
 =Armatura dhe linearë
 Armaturë e mbyllur IP65 #>60 cm,120 cm,150 cm
 Linear LED #W>18,36,48
 Aplik ndriçues brenda
 Ndriçues emergjence LED
-@Grupi 10 · citofon, siguri, rrjet, TV
+@Grupi 8 · citofon, siguri, rrjet, TV
 =Citofon dhe zile
 Citofon (aparat brendshëm)
 Videocitofon me ekran
@@ -470,7 +466,7 @@ Ndërprerës DiSEqC
 Amplifikator antene
 Kabllo HDMI #m>1.5,3,5,10
 Mbajtëse TV muri
-@Grupi 11 · tokëzim, ventilim, ngrohje
+@Grupi 9 · tokëzim, ventilim, ngrohje
 =Tokëzim dhe rrufepritës
 Shufër tokëzimi #m>1.5,2,3
 Klemë tokëzimi
@@ -499,7 +495,7 @@ Panel fotovoltaik
 Inverter solar
 Konektor MC4 (çift)
 Wallbox karikimi EV
-@Grupi 12 · vegla dhe konsumable
+@Grupi 10 · vegla dhe konsumable
 =Matje dhe testim
 Multimetër dixhital
 Tester tensioni (laps)
@@ -540,6 +536,123 @@ Skoç dyfaqësh
       vs.forEach(function(v){var l=v===null?a2[0]:a2[0].replace('#',v);sec.items.push({k:'z'+slug(sec.t+l),l:l,u:sec.u})});
     }
   });
+
+  /* seksionet e njëjta që ishin në grupe të ndryshme kalojnë te grupet 1–3 */
+  function gsec(arr,title){for(var i=0;i<arr.length;i++)if(arr[i].t===title)return arr[i];return null}
+  function gidx(arr,title){for(var i=0;i<arr.length;i++)if(arr[i].t===title)return i;return -1}
+  function pullSec(title){
+    for(var gi=0;gi<XG.length;gi++){
+      var ss=XG[gi].secs;
+      for(var si=0;si<ss.length;si++)if(ss[si].t===title)return ss.splice(si,1)[0];
+    }
+    return null;
+  }
+  function putAfter(arr,after,sec){var i=gidx(arr,after);arr.splice(i<0?arr.length:i+1,0,sec)}
+  function sortItems(items,val){
+    items.forEach(function(it,i){it._i=i});
+    items.sort(function(a,b){return val(a)-val(b)||a._i-b._i});
+    items.forEach(function(it){delete it._i});
+  }
+  function numOf(s,re){var m=re.exec(s||'');return m?parseFloat(String(m[1]).replace(',','.')):10000}
+  function takeInto(title,arr,dest){
+    var s=pullSec(title);if(!s)return;
+    s.items.forEach(function(it){gsec(arr,dest).items.push(it)});
+  }
+  var sec=pullSec('Çelësa të tjerë');
+  if(sec)sec.items.forEach(function(it){gsec(G1,'Çelësa').items.push([it.k,it.l])});
+  sec=pullSec('Priza të tjera');
+  if(sec)sec.items.forEach(function(it){gsec(G1,'Priza').items.push([it.k,it.l])});
+  sec=pullSec('Priza e fisha industriale');
+  if(sec)G1.splice(gidx(G1,'Priza')+1,0,{t:sec.t,c:'c-pri',items:sec.items.map(function(it){return [it.k,it.l]})});
+  sec=pullSec('Suporte e kapakë të tjerë');
+  if(sec){
+    var sup=gsec(G1,'Suporte + kapakë');
+    sec.items.forEach(function(it){var m=/(\d+)\s*M/.exec(it.l);sup.items.push(m?[it.k,m[1]+'M',it.l]:[it.k,it.l])});
+    sup.items.sort(function(a,b){return parseInt(a[1],10)-parseInt(b[1],10)||0});
+  }
+  sec=pullSec('Automatë 1P shtesë');
+  if(sec){
+    var au=gsec(G2,'Automatë');
+    sec.items.forEach(function(it){au.items.push(it)});
+    sortItems(au.items,function(it){return it.l?numOf(it.l,/^Automat\s+(\d+)/):10000});
+    au.items.forEach(function(it){if(it.l&&/^Automat \d/.test(it.l))it.l=it.l.replace(/^Automat /,'Automat 1P+N ')});
+  }
+  var after='Automatë';
+  ['Automatë 2P','Automatë 3P','Automatë 4P','Diferenciale (Salva Vita) 4P dhe 300 mA'].forEach(function(t){
+    var s=pullSec(t);if(!s)return;putAfter(G2,after,s);after=s.t;
+  });
+  takeInto('Klema shtesë',G2,'Klema');
+  sortItems(gsec(G2,'Klema').items,function(it){return numOf(it.l,/([\d.]+)/)});
+  after='Klema';
+  ['Klema të shpejta (Wago)','Klema shine (DIN)'].forEach(function(t){
+    var s=pullSec(t);if(!s)return;putAfter(G2,after,s);after=s.t;
+  });
+  var COL={'blu':BL,'i zi':Z,'i kuq':KU,'kafe':KA,'gri':GR,'i verdhë':VE,'jeshil-verdhë':JV};
+  function paint(s){s.items.forEach(function(it){var m=/mm²\s+(.+)$/.exec(it.l);if(m&&COL[m[1]])it.dot=COL[m[1]]})}
+  sec=pullSec('Tel 1 mm²');if(sec){paint(sec);G2.splice(gidx(G2,'Tel 1.5 mm²'),0,sec)}
+  sec=pullSec('Tel 6 mm²');if(sec){paint(sec);putAfter(G2,'Tel 4 mm²',sec)}
+  after='Tel 10 mm²';
+  ['Tel 16 mm²','Tel 25 mm²','Tel 35 mm²'].forEach(function(t){
+    var s=pullSec(t);if(!s)return;paint(s);putAfter(G2,after,s);after=s.t;
+  });
+  takeInto('Kabllo shtesë (shumë përcjellës)',G2,'Kabllo');
+  after='Kabllo';
+  ['Kabllo flexibël dhe gome','Kabllo të posaçme'].forEach(function(t){
+    var s=pullSec(t);if(!s)return;putAfter(G2,after,s);after=s.t;
+  });
+  sec=pullSec('Tuba');
+  if(sec){
+    var tb=gsec(G3,'Tuba');
+    sec.items.forEach(function(it){it.l=it.l.trim();tb.items.push(it)});
+    tb.items.forEach(function(it){if(it.l)it.l=it.l.trim()});
+    sortItems(tb.items,function(it){return numOf(it.l,/φ\s*(\d+)/)});
+  }
+  after='Tuba';
+  ['Tub i ngurtë PVC','Tub çeliku fleksibël','Tub HDPE tokësor','Aksesorë tubash'].forEach(function(t){
+    var s=pullSec(t);if(!s)return;putAfter(G3,after,s);after=s.t;
+  });
+  sec=pullSec('Kuti shtesë');
+  if(sec){
+    var rest=[];
+    sec.items.forEach(function(it){
+      if(/^Kuti çelësi/.test(it.l))gsec(G3,'Kuti çelësi').items.push(it);
+      else if(/^Kuti shpërndarëse/.test(it.l))gsec(G3,'Kuti shpërndarëse').items.push(it);
+      else rest.push(it);
+    });
+    sortItems(gsec(G3,'Kuti çelësi').items,function(it){return numOf(it.l,/(\d+)\s*M/)});
+    sortItems(gsec(G3,'Kuti shpërndarëse').items,function(it){return numOf(it.l,/PT(\d+)/)});
+    if(rest.length)putAfter(G3,'Kuti automatesh',{t:'Kuti të tjera',items:rest});
+  }
+  G2.forEach(function(s){s.items.forEach(function(it){
+    if(!it.l)return;
+    it.l=it.l.replace(/(\d(?:\.\d+)?)\s*A\b/g,'$1 A').replace(/([\d.]+)\s*mm²/g,'$1 mm²');
+  })});
+
+  /* bashkim: të njëjtat lloje që ishin në grupe të ndryshme */
+  function xsec(title){for(var gi=0;gi<XG.length;gi++)for(var si=0;si<XG[gi].secs.length;si++)if(XG[gi].secs[si].t===title)return XG[gi].secs[si];return null}
+  function takeItems(sec,test){var out=[];if(!sec)return out;sec.items=sec.items.filter(function(it){if(test(it.l)){out.push(it);return false}return true});return out}
+  (function(){
+    var zg=xsec('Zgjatues, fisha, portollamba'),cit=xsec('Citofon dhe zile'),kam=xsec('Kamera dhe alarm'),tv=xsec('TV dhe satelit');
+    /* zile -> grupi 1 */
+    takeItems(cit,function(l){return l==='Zile elektronike me valë'}).forEach(function(it){gsec(G1,'Të tjera').items.push([it.k,it.l])});
+    /* priza dhe fisha shuko -> grupi 1, te Priza */
+    takeItems(zg,function(l){return /^(Prizë lëvizëse shuko|Fishë shuko)/.test(l)}).forEach(function(it){gsec(G1,'Priza').items.push([it.k,it.l])});
+    /* portollamba -> ndriçim */
+    if(zg)zg.t='Zgjatues dhe prizë zgjatuese';
+    var ll=xsec('Llamba LED');
+    takeItems(zg,function(l){return /^Portollambë/.test(l)}).forEach(function(it){if(ll)ll.items.push(it)});
+    /* bateri -> te Bateri */
+    var bat=xsec('Bateri');
+    takeItems(kam,function(l){return /^Bateri/.test(l)}).forEach(function(it){if(bat)bat.items.unshift(it)});
+    /* kabllo HDMI -> te Kabllo të posaçme */
+    var kp=gsec(G2,'Kabllo të posaçme');
+    takeItems(tv,function(l){return /^Kabllo HDMI/.test(l)}).forEach(function(it){if(kp)kp.items.push(it)});
+    /* kuti automatesh (grupi 3) -> te Panele elektrike */
+    var ka=gsec(G3,'Kuti automatesh'),pe=xsec('Panele elektrike');
+    if(ka&&pe){ka.items.forEach(function(it){pe.items.push(it)});G3.splice(gidx(G3,'Kuti automatesh'),1)}
+  })();
+  XG=XG.filter(function(g){return g.secs.length});
+  TITLES=TITLES.slice(0,3).concat(XG.map(function(g){return g.t}));
 
   /* ---------- gjendja ---------- */
   var D={people:[],act:'',custom:{g1:[],g2:[],g3:[]},hidden:{}};
@@ -698,20 +811,22 @@ Skoç dyfaqësh
     $('selJ').innerHTML=j;
     var qs=nz($('q').value).split(/\s+/).filter(Boolean);
     if(qs.length){m.innerHTML=found(C,p,qs);return}
-    if(!D.ov.gh[0])h+=ghd(0,'<p class="hint">Prek një pllakë për +1. Butoni − heq një.</p>');
+    if(!D.ov.gh[0])h+=ghd(0,'<p class="hint">Prek një pllakë për +1, butoni − heq një, ose shkruaj numrin direkt. Prek titullin e kategorisë për ta hapur.</p>');
     (D.ov.gh[0]?[]:C[0]).forEach(function(g,i){
-      h+='<h3 id="sec_0_'+i+'">'+g.t+'</h3><div class="tiles'+(g.c==='c-sup'?' t3':'')+'">';
+      var key0=g.id||('0|'+g.t),cnt0=0;g.items.forEach(function(it){if(p.c[it[0]])cnt0++});
+      var op0=open[key0]!==undefined?open[key0]:false;
+      h+='<div class="sec'+(op0?'':' shut')+'" id="sec_0_'+i+'"><h3 class="ct" data-sec="'+esc(key0)+'">'+g.t+(cnt0?' <small class="bd">'+cnt0+'</small>':'')+'</h3><div class="tiles'+(g.c==='c-sup'?' t3':'')+'">';
       g.items.forEach(function(it){var n=p.c[it[0]]||0;
-        h+='<div class="tile '+g.c+(n?' on':'')+'" data-t="'+it[0]+'" role="button" tabindex="0"><span class="tl">'+esc(it[1])+'</span><span class="tn'+(n?'':' z')+'">'+fmt(n)+'</span><button class="mn" data-m="'+it[0]+'" aria-label="Hiq një">−</button>'+(EDIT?eb(it[0]):'')+(g.cu?'<button class="dx" data-dx="'+it[0]+'" aria-label="Fshi materialin">✕</button>':'')+'</div>';
+        h+='<div class="tile '+g.c+(n?' on':'')+'" data-t="'+it[0]+'" role="button" tabindex="0"><span class="tl">'+esc(it[1])+'</span><input class="tn ti'+(n?'':' z')+'" data-k="'+it[0]+'" type="text" inputmode="decimal" placeholder="0" value="'+(n?fmt(n):'')+'" aria-label="Numri"><button class="mn" data-m="'+it[0]+'" aria-label="Hiq një">−</button>'+(EDIT?eb(it[0]):'')+(g.cu?'<button class="dx" data-dx="'+it[0]+'" aria-label="Fshi materialin">✕</button>':'')+'</div>';
       });
-      h+='</div>'+secEd(g);
+      h+='</div>'+secEd(g)+'</div>';
     });
     h+='<button class="addm" data-nm="g1">+ Shto material te grupi 1</button>';
     h+=(D.ov.gh[1]?'':ghd(1)+sections(C[1],p,1))+'<button class="addm" data-nm="g2">+ Shto material te grupi 2</button>';
     h+=(D.ov.gh[2]?'':ghd(2)+sections(C[2],p,2))+'<button class="addm" data-nm="g3">+ Shto material te grupi 3</button>';
     for(var gi=3;gi<C.length;gi++)if(!D.ov.gh[gi])h+=ghd(gi,'<p class="hint">Prek titullin e kategorisë për ta hapur ose mbyllur.</p>')+sections(C[gi],p,gi);
     if(EDIT)h+='<button class="addm" data-egn="1">+ Grup i ri</button>';
-    h+='<button class="addm" data-nm="g4">+ Shto material tjetër (grupet 4–12)</button>';
+    h+='<button class="addm" data-nm="g4">+ Shto material tjetër (grupet 4–10)</button>';
     h+='<div class="pact"><button data-pr="1" style="flex-basis:100%">✎ Ndrysho emrin e personit</button><button class="dng" data-pz="1">Vendos gjithçka në zero</button>'+(D.people.length>1?'<button class="dng" data-pd="1">Fshi personin</button>':'')+'</div>';
     m.innerHTML=h;
   }
@@ -731,7 +846,7 @@ Skoç dyfaqësh
     return G.map(function(g,si){
       var key=g.id||(gi+'|'+g.t),cnt=0;
       g.items.forEach(function(it){if(it.vr)(p.v[it.k]||[]).forEach(function(r){if(r.n)cnt++});else if(p.c[it.k])cnt++});
-      var op=force||(open[key]!==undefined?open[key]:(gi<3||cnt>0));
+      var op=force||(open[key]!==undefined?open[key]:false);
       var h='<div class="sec'+(op?'':' shut')+'" id="sec_'+gi+'_'+si+'"><h3'+(force?'':' class="ct" data-sec="'+esc(key)+'"')+'>'+g.t+(cnt?' <small class="bd">'+cnt+'</small>':'')+'</h3><div class="list">';
       g.items.forEach(function(it){
         if(it.vr){
@@ -816,11 +931,12 @@ Skoç dyfaqësh
     var n=Math.max(0,(p.c[k]||0)+d);
     p.c[k]=n;save();
     var t=document.querySelector('.tile[data-t="'+k+'"]');
-    if(t){t.classList.toggle('on',n>0);var e=t.querySelector('.tn');e.textContent=fmt(n);e.classList.toggle('z',!n)}
+    if(t){t.classList.toggle('on',n>0);var e=t.querySelector('.tn');e.value=n?fmt(n):'';e.classList.toggle('z',!n)}
     buzz();
   }
   var main=$('main');
   main.addEventListener('click',function(e){
+    if(e.target.closest&&e.target.closest('input.ti'))return;
     if(EDIT&&edClick(e))return;
     var hs=e.target.closest('[data-sec]');if(hs){var sc=hs.parentNode;sc.classList.toggle('shut');open[hs.getAttribute('data-sec')]=!sc.classList.contains('shut');return}
     if(e.target.closest('[data-pr]')){var pr=cur();if(pr){var nn=prompt('Emri i personit:',pr.name);if(nn&&nn.trim()){pr.name=nn.trim();save();render()}}return}
@@ -857,6 +973,7 @@ Skoç dyfaqësh
     if(el.hasAttribute('data-k')){
       var n=num(el.value);p.c[el.getAttribute('data-k')]=n;save();
       if(row)row.classList.toggle('on',n>0);
+      var tl=el.closest('.tile');if(tl){tl.classList.toggle('on',n>0);el.classList.toggle('z',!n)}
     }else if(el.getAttribute('data-f')){
       var r=row.getAttribute('data-vk'),i=+row.getAttribute('data-i'),o=vrows(p,r)[i];
       if(!o)return;
