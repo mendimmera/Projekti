@@ -1030,7 +1030,6 @@ Skoç dyfaqësh
     var any=false;
     data.forEach(function(g){
       if(!g.r.length)return;any=true;
-      put({k:'grp',t:g.t,h:GH},GH+RH);
       g.r.forEach(function(r){put({k:'row',r:r,h:RH})});
     });
     if(!any)put({k:'none',t:'Nuk ka materiale të shënuar.',h:RH});
