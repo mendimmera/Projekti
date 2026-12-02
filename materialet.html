@@ -103,6 +103,10 @@ button.addm{display:block;width:100%;margin-top:6px;padding:5px;border-style:das
 .u{width:104px}.u input{padding-right:50px}
 .edrow{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 8px}.edrow button{flex:1;font-size:13px;padding:6px 8px;white-space:nowrap}.edrow button.dng{color:var(--danger)}
 .row .dx{flex:none;width:26px;height:26px;padding:0;border-radius:50%;font-size:13px;line-height:1;color:var(--mut)}
+.tile{align-items:center;min-height:42px}
+.tile .tl{display:block;-webkit-line-clamp:unset;-webkit-box-orient:unset;overflow:visible;overflow-wrap:anywhere;hyphens:auto;font-size:12.5px;line-height:1.15;padding:3px 0}
+.tile input.tn{width:34px;font-size:19px}
+.tile .mn{width:26px;height:26px}
 </style>
 </head>
 <body>
@@ -141,7 +145,7 @@ var FIREBASE_CONFIG = {
   /* ---------- lista e materialeve ---------- */
   /* grupi 1: prek për +1 */
   var G1=[
-    {t:'Çelësa',c:'c-cel',items:[['c_thj','Çelës i thjeshtë 1P'],['c_dev','Deviator 1P'],['c_inv','Invertitor'],['c_01','Çelës 0-1']]},
+    {t:'Çelësa',c:'c-cel',items:[['c_thj','Çelës i thjeshtë 1P'],['c_dev','Devijator 1P'],['c_inv','Invertitor'],['c_01','Çelës 0-1']]},
     {t:'Priza',c:'c-pri',items:[['p_shu','Prizë shuko'],['p_biv','Prizë bivalente'],['p_tv','Prizë TV'],['p_net','Prizë interneti']]},
     {t:'Suporte + kapakë',c:'c-sup',items:[['s3','3M','Suport + kapak 3M'],['s4','4M','Suport + kapak 4M'],['s6','6M','Suport + kapak 6M']]},
     {t:'Të tjera',c:'c-oth',items:[['tapa','Tapë'],['bzile','Buton zile'],['zile','Zile']]}
