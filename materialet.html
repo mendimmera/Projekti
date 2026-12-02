@@ -107,6 +107,7 @@ button.addm{display:block;width:100%;margin-top:6px;padding:5px;border-style:das
 .tile .tl{display:block;-webkit-line-clamp:unset;-webkit-box-orient:unset;overflow:visible;overflow-wrap:anywhere;hyphens:auto;font-size:12.5px;line-height:1.15;padding:3px 0}
 .tile input.tn{width:34px;font-size:19px}
 .tile .mn{width:26px;height:26px}
+.ebx{display:flex;gap:2px;flex:none}.tile{flex-wrap:wrap}.tile .ebx{flex:0 0 100%;justify-content:flex-end}
 </style>
 </head>
 <body>
@@ -665,7 +666,7 @@ Skoç dyfaqësh
   function uid(){return 'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,5)}
   function newPerson(name){return {id:uid(),name:name,c:{},v:{}}}
   function norm(){
-    D.hidden=D.hidden||{};D.custom=D.custom||{};D.ov=D.ov||{};['r','u','s','g','sh','gh'].forEach(function(k){D.ov[k]=D.ov[k]||{}});D.add=D.add||{};['items','secs','grps'].forEach(function(k){if(!Array.isArray(D.add[k]))D.add[k]=[]});['g1','g2','g3','g4'].forEach(function(g){if(!Array.isArray(D.custom[g]))D.custom[g]=[]});
+    D.hidden=D.hidden||{};D.custom=D.custom||{};D.ov=D.ov||{};['r','u','s','g','sh','gh','o','so'].forEach(function(k){D.ov[k]=D.ov[k]||{}});D.add=D.add||{};['items','secs','grps'].forEach(function(k){if(!Array.isArray(D.add[k]))D.add[k]=[]});['g1','g2','g3','g4'].forEach(function(g){if(!Array.isArray(D.custom[g]))D.custom[g]=[]});
     if(!Array.isArray(D.people))D.people=[];
     if(!D.people.length){D.people.push(newPerson('Personi 1'));D.act=D.people[0].id}
     D.people.forEach(function(p){p.c=p.c||{};p.v=p.v||{}});
@@ -759,19 +760,46 @@ Skoç dyfaqësh
           var y={};for(var q2 in x)y[q2]=x[q2];
           if(r){if(x.vr)y.pre=r;else{y.l=r;delete y.full}}
           if(o.u[k])y.u=o.u[k];return y});
+        var ord=o.o[sec.id];
+        if(ord){var pos={};ord.forEach(function(k,i){pos[k]=i});
+          var its=n.items.map(function(x,i){return {x:x,i:i}});
+          its.sort(function(a,b){var pa=pos[E(a.x)],pb=pos[E(b.x)];pa=pa===undefined?1e6+a.i:pa;pb=pb===undefined?1e6+b.i:pb;return pa-pb});
+          n.items=its.map(function(q){return q.x});}
         out.push(n);
       });
+      var so=o.so[gi];
+      if(so){var pp={};so.forEach(function(k,i){pp[k]=i});
+        var ws=out.map(function(x,i){return {x:x,i:i}});
+        ws.sort(function(a,b){var pa=pp[a.x.id],pb=pp[b.x.id];pa=pa===undefined?1e6+a.i:pa;pb=pb===undefined?1e6+b.i:pb;return pa-pb});
+        out=ws.map(function(q){return q.x});}
       return out;
     });
   }
   function fi(k){var r=null;cat(true).forEach(function(G,gi){G.forEach(function(s){s.items.forEach(function(x){if((Array.isArray(x)?x[0]:x.k)===k)r={x:x,gi:gi,s:s}})})});return r}
   function rid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,4)}
   function ask(m,d){var v=prompt(m,d||'');return v&&v.trim()?v.trim():null}
-  function eb(k){return '<button class="dx" data-er="'+k+'" aria-label="Ndrysho">✎</button><button class="dx" data-ex="'+k+'" aria-label="Fshi">✕</button>'}
-  function secEd(g){return EDIT?'<div class="edrow"><button data-esr="'+esc(g.id)+'">✎ Emri</button><button data-eai="'+esc(g.id)+'">+ Material</button><button class="dng" data-esd="'+esc(g.id)+'">🗑 Fshi kategorinë</button></div>':''}
+  function eb(k){return '<span class="ebx"><button class="dx" data-eu="'+k+'" aria-label="Lart">▲</button><button class="dx" data-ed="'+k+'" aria-label="Poshtë">▼</button><button class="dx" data-er="'+k+'" aria-label="Ndrysho">✎</button><button class="dx" data-ex="'+k+'" aria-label="Fshi">✕</button></span>'}
+  function secEd(g){return EDIT?'<div class="edrow"><button data-emu="'+esc(g.id)+'">▲ Lart</button><button data-emd="'+esc(g.id)+'">▼ Poshtë</button><button data-esr="'+esc(g.id)+'">✎ Emri</button><button data-eai="'+esc(g.id)+'">+ Material</button><button class="dng" data-esd="'+esc(g.id)+'">🗑 Fshi kategorinë</button></div>':''}
   function ghd(gi,hint){return '<h2 class="g">'+esc(GT(gi))+'</h2>'+(hint||'')+(EDIT?'<div class="edrow"><button data-egr="'+gi+'">✎ Emri i grupit</button><button data-eas="'+gi+'">+ Kategori e re</button><button class="dng" data-egd="'+gi+'">🗑 Fshi grupin</button></div>':'')}
   function edClick(e){
     var t=e.target,b,g=function(a){return b.getAttribute(a)};
+    if(b=t.closest('[data-emu],[data-emd]')){
+      var upS=b.hasAttribute('data-emu'),sid8=g(upS?'data-emu':'data-emd'),gi8=grpOf(sid8),arr8=cat(true)[gi8]||[];
+      var ids8=arr8.map(function(x){return x.id}),i8=ids8.indexOf(sid8),j8=i8+(upS?-1:1);
+      while(j8>=0&&j8<ids8.length&&arr8[j8].hid)j8+=upS?-1:1;
+      if(i8<0||j8<0||j8>=ids8.length){toast(upS?'Është e para':'Është e fundit');return 1}
+      var t8=ids8[i8];ids8[i8]=ids8[j8];ids8[j8]=t8;D.ov.so[gi8]=ids8;save();render();
+      [].forEach.call(document.querySelectorAll('[data-esr]'),function(x){if(x.getAttribute('data-esr')===sid8)x.scrollIntoView({block:'center'})});
+      return 1}
+    if(b=t.closest('[data-eu],[data-ed]')){
+      var up=b.hasAttribute('data-eu'),k7=g(up?'data-eu':'data-ed'),r7=fi(k7);if(!r7)return 1;
+      var ks=r7.s.items.map(function(x){return Array.isArray(x)?x[0]:x.k}).filter(function(v,i,a){return a.indexOf(v)===i});
+      var i7=ks.indexOf(k7),j7=i7+(up?-1:1);
+      while(j7>=0&&j7<ks.length&&D.hidden[ks[j7]])j7+=up?-1:1;
+      if(i7<0||j7<0||j7>=ks.length){toast(up?'Është i pari':'Është i fundit');return 1}
+      var tmp=ks[i7];ks[i7]=ks[j7];ks[j7]=tmp;D.ov.o[r7.s.id]=ks;save();render();
+      var e7=document.querySelector('[data-er="'+k7+'"]');if(e7)e7.scrollIntoView({block:'center'});
+      return 1}
     if(b=t.closest('[data-er]')){var k=g('data-er'),r=fi(k);if(!r)return 1;
       var nm=ask('Emri i materialit:',r.x.vr?r.x.pre:lab(r.x));if(!nm)return 1;D.ov.r[k]=nm;
       if(r.gi!==0&&!Array.isArray(r.x)&&!r.x.vr){var u=ask('Njësia (copë, m, kg, paketë…):',r.x.u||'copë');if(u)D.ov.u[k]=u}
